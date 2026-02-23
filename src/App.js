@@ -19,12 +19,24 @@ const db = getDatabase(app);
 
 function App() {
   const [led, setLed] = useState(false);
+  const [temperature, setTemperature] = useState(0);
+  const [humidity, setHumidity] = useState(0);
 
   useEffect(() => {
     const ledRef = ref(db, "led");
+    const tempRef = ref(db, "temperature");
+    const humRef = ref(db, "humidity");
 
     onValue(ledRef, (snapshot) => {
       setLed(snapshot.val() === 1);
+    });
+
+    onValue(tempRef, (snapshot) => {
+      if (snapshot.exists()) setTemperature(snapshot.val());
+    });
+
+    onValue(humRef, (snapshot) => {
+      if (snapshot.exists()) setHumidity(snapshot.val());
     });
   }, []);
 
@@ -33,9 +45,10 @@ function App() {
   };
 
   return (
-    <div style={{ textAlign: "center", marginTop: "100px" }}>
+    <div style={{ textAlign: "center", marginTop: "80px" }}>
       <h1>Smart LED Dashboard</h1>
 
+      {/* LED Indicator */}
       <div
         style={{
           width: "100px",
@@ -50,6 +63,13 @@ function App() {
       <button onClick={toggleLed}>
         {led ? "Turn OFF" : "Turn ON"}
       </button>
+
+      {/* DHT11 Data */}
+      <div style={{ marginTop: "40px" }}>
+        <h2>Environment Data</h2>
+        <h3>🌡 Temperature: {temperature} °C</h3>
+        <h3>💧 Humidity: {humidity} %</h3>
+      </div>
     </div>
   );
 }
